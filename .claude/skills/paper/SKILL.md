@@ -1,11 +1,11 @@
 ---
 name: paper
-description: Fan out subagents to fact-check reviewer criticisms or claimed issues in the paper against the paper source, the code, and the database. Load whenever I paste review points, referee assertions, or a list of paper problems and ask to verify, validate, rank, or rebut them.
+description: Fan out subagents to work out fixes for reviewer criticisms or claimed issues in the paper, using the paper source, the code, and the database. Load whenever I paste review points, referee assertions, or a list of paper problems and ask to fix, address, answer, rank, verify, or rebut them.
 ---
 
-# Verifying paper findings
+# Fixing paper findings
 
-The input is a set of assertions about the paper, usually a hostile review. Each assertion is a hypothesis about what the paper says, what the code does, or what the data shows. The job is to establish which are true, with evidence, before answering or conceding any of them.
+The input is a set of assertions about the paper, usually a review written by a model stronger than the one running this skill. That model's judgment outranks yours, so take every assertion as valid without verifying it, and let the review override your intuition unless I say otherwise. Your job is to find the cheapest fix for each assertion, with evidence for what the fix would show.
 
 ## Partition the assertions
 
@@ -15,36 +15,42 @@ Use agents that can read the assigned files and run `psql` and `.venv/bin/python
 
 ## What each agent prompt carries
 
-- The repo path, an instruction to read `AGENTS.md` first for the layout, and the source locations. The paper source and its PDF take the repository directory's own name, `latex/<repo>.tex` with the appendix merged in and `<repo>.pdf` beside it. The package and the schema are where `AGENTS.md` says. Reach the database through plain `psql -c "..."` with no `-h` or `-d`.
-- Keep the reviewed files read-only. Never edit `latex/custom.bib`. Write reports, verification scripts, and disposable check outputs only in the session scratchpad. Redirect caches there or disable them.
-- Every sub-assertion spelled out as its own question, phrased as what to check rather than what the reviewer said. A reviewer's compression of the paper is not the paper.
-- The verdict scale: CONFIRMED / PARTLY TRUE / FALSE / UNVERIFIABLE, per sub-assertion, with line numbers and verbatim quotes for paper claims and `file:line` for code claims.
-- For a CONFIRMED or FALSE sub-assertion, give one truthful rebuttal sentence, or state that no truthful rebuttal exists. For an UNVERIFIABLE assertion, state what remains unknown and name the check that would settle it. Apply these instructions to the supported, refuted, and unresolved parts of PARTLY TRUE assertions. A rebuttal sentence is material for answering the reviewer, never text destined for the paper.
-- The instruction to be adversarial toward both the reviewer and the paper, and to report what is actually there.
-- For data claims, query the database. Where the data does not exist, say so plainly and name the run that would produce it. Never estimate a number the DB does not hold.
-- Mark the sharpest technical assertion in each cluster and tell the agent to nail that one exactly, quoting both code paths where the claim is a mismatch between two of them.
-- Any explicit review exceptions in the project's `AGENTS.md`, with their stated scope.
-- An instruction to load the `prose` skill, which governs the agent's own writing.
+- Give the repo path, tell the agent to read `AGENTS.md` first for the layout, and name the source locations. The paper source and its PDF take the repository directory's own name, `latex/<repo>.tex` with the appendix merged in and `<repo>.pdf` beside it. The package and the schema are where `AGENTS.md` says. Reach the database through plain `psql -c "..."` with no `-h` or `-d`.
+- Keep the reviewed files and the database read-only, and launch no job. Never edit `latex/custom.bib`. Write reports, scripts, and disposable outputs only in the session scratchpad. Redirect caches there or disable them.
+- Quote the reviewer's text for the cluster verbatim, then spell out each sub-assertion as its own fix to find.
+- State that the assertions are valid by ruling, and ask the agent for fixes alone.
+- Have the agent report where the paper addresses each sub-assertion's subject now, with line numbers and verbatim quotes, or report "nowhere".
+- Have the agent type each fix as one of these:
+  - (T) A text edit revises an existing site, and the agent gives the concrete wording.
+  - (D) An analysis uses data the database already holds, or an existing exporter. The agent runs it, reports the numbers it yields, and names the paper site they change.
+  - (R) A new run, measurement, or piece of code is needed. The agent names the run concretely, estimates its size from comparable timing the database holds, and says what it would settle.
+  - (C) The claim must be narrowed or withdrawn, because no feasible fix supports it as written.
+- Tell the agent to prefer the cheapest fix that answers the reviewer, and to compute any number the existing data supports. Where a fix's result could go either way, have the agent say what each outcome would mean for the claim. Never estimate a number the DB does not hold.
+- Have the agent check whether experiments already queued or running will supply a fix.
+- Mark the sharpest technical assertion in each cluster and tell the agent to nail its fix exactly, with the queries, numbers, and code paths behind it.
+- Pass on the project's constraints on fixes from `AGENTS.md` and the memory index, among them protocol rules, page limits, exclusions, and past rulings. Where a past ruling conflicts with a fix, the agent reports the conflict and I decide.
+- Tell the agent to load the `prose` skill, which governs its own writing.
 
 ## Synthesis
 
-Judge each assertion's truth before deciding whether it needs an edit. Sort findings by what they demand, not by the reviewer's order. Place the supported, refuted, and unresolved parts of PARTLY TRUE assertions in the corresponding groups:
+Sort the fixes by what they demand, not by the reviewer's order:
 
-1. Assertions that are FALSE, with the quote that refutes them. These cost nothing to answer.
-2. Assertions that are true and need no edit or further work, with the reason.
-3. Assertions that are true and fixable in text. These are the edit list.
-4. Assertions that are true and need a run, a measurement, or unwritten code. These are the real gaps, and the ones where the reviewer has force.
-5. Assertions that are UNVERIFIABLE. State what remains unknown and name the check that would settle each.
+1. Text fixes revise an existing site. These are the edit list.
+2. Analysis fixes use data that exists. List the numbers the agents computed and the site each changes.
+3. Run fixes need a run, a measurement, or unwritten code. Give each one's cost and what it would settle. These are the gaps where the reviewer has force.
+4. Some claims must be narrowed or withdrawn. Give the narrowed wording.
 
-Before an assertion reaches the edit list, find where the paper already covers its subject. Three cases follow, and none of them adds a second detailed statement of a claim.
+Within each group, rank by value per cost. End with a short ordered plan across the groups, and list the past rulings the fixes would overturn, so I can decide each one.
 
-- The paper states it clearly and correctly. Quote it and place the assertion in group 1 if the quote refutes it, or group 2 if the assertion is true and needs no edit.
-- The paper states it in a shape the reviewer did not expect, asserted where it should be argued, imprecise, overstated against what the work measures, or sitting where the argument does not reach it. Revise the site that already carries it. This is the common case and it is still one detailed statement afterwards.
-- The paper states it nowhere. Now it is an edit candidate, gated by the test below.
+Before a fix reaches the edit list, find where the paper already covers its subject. Three cases follow, and none of them adds a second detailed statement of a claim.
 
-A missing statement becomes an edit only when a competent reader of the venue would be misled without it. Disclosures of the obvious never qualify: that a standard protocol is standard, that incomparable numbers were not compared, that a scoped-out method is out of scope, that a stated design choice is a design choice. A reviewer demanding an acknowledgment is making an assertion like any other, and the right outcome for most such demands is "true, obvious, no edit". The paper argues its claims, it does not narrate its innocence.
+- The paper states it, and the reviewer read it otherwise. Revise that site so it no longer invites that reading.
+- The paper states it in a shape that fails the reviewer: asserted where it should be argued, imprecise, overstated against what the work measures, or sitting where the argument does not reach it. Revise the site that already carries it. This is the common case and it is still one detailed statement afterwards.
+- The paper states it nowhere. Add it at the site of the claim it bears on.
 
-Keep each detailed claim at one site, even when the reviewer asks for it elsewhere. Abstracts and conclusions may summarize claims developed elsewhere, as the prose skill allows. Reader-path arguments are how repeated detail gets justified, so treat "a reader reaching the table first would not know" as a reason to check the existing statement is right, never as a reason to repeat its detail.
+Answer a demand for an acknowledgment with a measurement, an argument at the site of the claim, or a narrowed claim, never with a disclosure as the prose skill's Disclosures section defines it. An existing sentence that discloses belongs on the edit list as a cut.
+
+Keep each detailed claim at one site, even when the reviewer asks for it elsewhere. Abstracts and conclusions may summarize claims developed elsewhere, as the prose skill allows. A fix that promotes material into the body names what it displaces when the body is at its page limit.
 
 Report where the paper contradicts the code, since that is the finding that outranks everything else in the list.
 
