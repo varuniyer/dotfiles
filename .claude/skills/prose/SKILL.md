@@ -66,6 +66,7 @@ Flow is what makes a passage readable, and cohesion is what makes flow.
 - No em dashes and no semicolons. Split into sentences, or use a comma or conjunction.
 - Cap a paragraph or bullet at 150 words. Split a longer one where its topic shifts.
 - Write short sentences, with one idea each. Use declarative sentences for assertions. Ask questions to obtain information or decisions.
+- Write full sentences everywhere, bullets, list items, and status lines included. Each one has a subject and a verb. A bold label followed by a phrase, a list introduced by a phrase, and a clipped opener such as "Thanks." are fragments, so rewrite each as a sentence. Headings, table cells that hold values, and code are exempt.
 - Cut rhetorical signposts ("However", "In contrast", "Moreover", "As such", "Crucially"). Keep conjunctions and words needed to state a condition, sequence, or logical relationship.
 - Split long sentences first, then prune. Splitting promotes transition clauses into standalone sentences that assert nothing. Delete those.
 - Write logical conditions as symbols (`\land`, `\neg` in LaTeX, `and`/`not` in code prose), never as capitalized words (AND, NOT). Bind a symbol to the column or predicate first when the operands are long names.
@@ -170,6 +171,13 @@ Sections and conclusions:
 - Open each section with a short frame, then state its point.
 - Order sections chronologically, coordinately with each supporting the thesis equally, or logically with each depending on the last. Pick one and hold it.
 - A conclusion restates the point, gives its implications, and echoes the opening.
+
+## Disclosures (documents)
+
+- A paper states what its work does and argues its claims. It never discloses. A disclosure is a sentence whose job is to concede rather than to inform. It says that a step was not taken, that a result might be confounded, what the authors knew or decided and when, or that the work behaved properly. Cut each one, including a sentence that protests the work's innocence.
+- Test a sentence by asking what it tells the reader the work does. A sentence saying what the method does stays, even where a cited method does otherwise. A sentence that only concedes goes.
+- Answer a concern a reader might raise with a measurement or an argument at the site where the claim it bears on is made, or in the author response. It never enters the paper as an admission.
+- Correcting a passage that misstates the method, the data, or a source is a fix, not a disclosure. Fix the passage in place.
 
 ## Limitations (documents)
 
