@@ -8,8 +8,9 @@ $env.PATH = ([
     "~/.cargo/bin"
     "/home/linuxbrew/.linuxbrew/bin",
     "/home/linuxbrew/.linuxbrew/lib/ruby/gems/4.0.0/bin",
-    "/usr/local/cuda/bin/"
-] ++ $env.PATH
+    "/usr/local/cuda/bin/",
+    "/usr/pgsql-17/bin"
+] ++ $env.PATH | uniq)
 
 $env.TMPDIR = ($env.HOME | path join "tmp")
 $env.EDITOR = "hx"
