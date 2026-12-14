@@ -50,6 +50,11 @@ For code comments and docstrings, follow the [Code comments and docstrings secti
 - A vocabulary the database holds as an enum gets a matching `Literal` union, and fields carry it instead of `str`. The database already validates the value on insert, so what the union adds is the comparison check. A comparison against a value outside it is a type error, where a bare `str` lets the branch fall silently through.
 - A formatter's config states a line width only where the tool's default differs from the project's. Width never decides a refactor, since the formatter reflows whatever an inlined expression becomes.
 
+## Rust
+
+- Format with rustfmt. Lint through rust-analyzer, whose check command is clippy (`check.command = "clippy"` in ~/.config/rust-analyzer/rust-analyzer.toml), and read its diagnostics after each edit instead of running clippy by hand. rust-analyzer runs the toolchain the build pins, through a rustup override of the crate's directory, so its lints are the build's. The build runs `cargo fmt --check` and `cargo clippy --all-targets --all-features -- -D warnings`, so any difference or warning fails it.
+- Allow a lint only when a tool the code must pass through, such as a verifier's translator, rejects the form clippy suggests. State the allow once, in Cargo.toml's `[lints.clippy]` with a comment naming that tool, never as an attribute on one item.
+
 ## SQL
 
 - The database owns concurrency protection, locking, and atomic multi-step writes, in its own functions and triggers. Correctness must hold for a write typed by hand, with no application code in the way.
