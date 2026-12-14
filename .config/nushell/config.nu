@@ -216,6 +216,9 @@ def u [] {
   brew autoremove
   brew cleanup --prune=all
   uv tool upgrade --all
+  pi update --all
+  sudo aws update
+  sudo rclone selfupdate
 }
 
 # Auto-attach tmux on interactive launch outside tmux.
