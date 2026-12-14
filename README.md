@@ -12,17 +12,29 @@ git remote add origin https://github.com/varuniyer/dotfiles.git
 git pull origin main
 ```
 
-In Nushell, link the shared skills into `~/.codex/skills`:
+Register the hooks. The `link-skills` hook links each tracked skill into `~/.codex/skills` and `~/.agents/skills` after every checkout and merge, and skips any name that already exists there. The `skills-review` hook has `pi` check each commit against the code and prose skills with `radius/kimi-k3.1-pro`.
 
-```nu
-mkdir ~/.codex/skills
-^ln -s ...(glob ~/.claude/skills/*/SKILL.md | path dirname) ~/.codex/skills/
+```bash
+git config --global hook.link-skills.command ~/.claude/hooks/link-skills.nu
+git config --global --add hook.link-skills.event post-checkout
+git config --global --add hook.link-skills.event post-merge
+git config --global hook.skills-review.command ~/.claude/hooks/skills-review.nu
+git config --global hook.skills-review.event commit-msg
+```
+
+Link the skills once now:
+
+```bash
+git hook run post-checkout
 ```
 
 ## File tree
 ```
 ~
 ├─ .claude/
+│  ├─ hooks/
+│  │  ├─ link-skills.nu: post-checkout and post-merge hook that links the tracked skills into ~/.codex/skills and ~/.agents/skills.
+│  │  └─ skills-review.nu: commit-msg hook that has pi review the staged diff and message against the code and prose skills.
 │  └─ skills/
 │     ├─ code/SKILL.md — How code is written and changed: naming, duplication, comments, change scope, verification.
 │     ├─ impl/SKILL.md — Fan out subagents to verify a list of code findings against a repo.
