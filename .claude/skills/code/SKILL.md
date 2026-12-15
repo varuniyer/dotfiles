@@ -76,6 +76,10 @@ For code comments and docstrings, follow the [Code comments and docstrings secti
 - Remove what your change orphaned. Leave pre-existing dead code alone and mention it.
 - Say what you deliberately left out and why. Scaling the work down is the author's call.
 
+## Commits
+
+- Group changes by purpose or subsystem, and keep dependent code, tests, and documentation together. Split a change a reviewer cannot read in one pass into a series of commits, each of which builds and passes the checks for the behavior it changes.
+
 ## Verification
 
 - Assert meaningful invariants or compare results with expectations established independently of the implementation. Do not write assertions that test only constants or reproduce the calculation being tested.

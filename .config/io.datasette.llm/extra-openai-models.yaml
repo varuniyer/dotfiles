@@ -16,7 +16,7 @@
   reasoning: true
 
 - model_id: claude
-  model_name: claude-fable-5-2
+  model_name: claude-haiku-5-5
   api_base: "https://api.anthropic.com/v1/"
   api_key_name: anthropic
   reasoning: true
