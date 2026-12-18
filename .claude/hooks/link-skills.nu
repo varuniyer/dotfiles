@@ -1,4 +1,4 @@
-#!/usr/bin/env nu
+#!/home/linuxbrew/.linuxbrew/bin/nu
 # This Git post-checkout and post-merge hook links each tracked skill into the Codex and agents skill directories.
 
 def main [...rest] {

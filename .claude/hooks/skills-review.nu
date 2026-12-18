@@ -1,4 +1,4 @@
-#!/usr/bin/env nu
+#!/home/linuxbrew/.linuxbrew/bin/nu
 # In this Git commit-msg hook, a model reviews the staged diff and the commit message against the code
 # and prose skills, and a violation blocks the commit. The byte budget keeps the review prompt
 # inside the model context window.
