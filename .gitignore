@@ -11,6 +11,7 @@
 !/.claude/hooks/skills-review.nu
 !/.claude/hooks/link-skills.nu
 /.claude/skills/synced/
+/.claude/skills/.trash/
 /.claude/skills/amazon-*/
 /.claude/skills/aws-*/
 /.claude/skills/*-aws/
