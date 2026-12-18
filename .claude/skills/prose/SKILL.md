@@ -64,7 +64,7 @@ Flow is what makes a passage readable, and cohesion is what makes flow.
 ## Punctuation and sentence shape
 
 - No em dashes and no semicolons. Split into sentences, or use a comma or conjunction.
-- Cap a paragraph or bullet at 150 words. Split a longer one where its topic shifts.
+- Cap a paragraph or bullet at 200 words. Split a longer one where its topic shifts.
 - Write short sentences, with one idea each. Use declarative sentences for assertions. Ask questions to obtain information or decisions.
 - Write full sentences everywhere, bullets, list items, and status lines included. Each one has a subject and a verb. A bold label followed by a phrase, a list introduced by a phrase, and a clipped opener such as "Thanks." are fragments, so rewrite each as a sentence. Headings, table cells that hold values, and code are exempt.
 - Cut rhetorical signposts ("However", "In contrast", "Moreover", "As such", "Crucially"). Keep conjunctions and words needed to state a condition, sequence, or logical relationship.
