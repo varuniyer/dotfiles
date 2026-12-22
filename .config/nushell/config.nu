@@ -220,6 +220,7 @@ def u [] {
   pi update --all
   sudo aws update
   sudo rclone selfupdate
+  sudo dnf upgrade
 }
 
 # Auto-attach tmux on interactive launch outside tmux.
