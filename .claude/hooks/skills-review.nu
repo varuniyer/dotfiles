@@ -68,12 +68,16 @@ def main [message_file: path] {
     let llm_review = ($prompt | ^llm -m claude -s $system_prompt | complete)
     let review = if ($llm_review.exit_code != 0) or (($llm_review.stdout | str trim) | is-empty) {
         print -e $"llm failed, so the review runs through Claude Code: ($llm_review.stderr | str trim)"
-        (
-            $prompt
-                | ^claude -p --model (open ($nu.home-dir | path join .config io.datasette.llm extra-openai-models.yaml) | where model_id == claude | get model_name.0) --tools "" --setting-sources "" --strict-mcp-config
-                    --output-format text --system-prompt $system_prompt
-                | complete
-        )
+        # Auto memory loads even with no setting sources, and the reviewer then judges the diff
+        # against this repository's notes.
+        with-env {CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1"} {
+            (
+                $prompt
+                    | ^claude -p --model (open ($nu.home-dir | path join .config io.datasette.llm extra-openai-models.yaml) | where model_id == claude | get model_name.0) --tools "" --setting-sources "" --strict-mcp-config
+                        --output-format text --system-prompt $system_prompt
+                    | complete
+            )
+        }
     } else {
         $llm_review
     }
