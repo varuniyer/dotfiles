@@ -56,7 +56,7 @@ def main [message_file: path] {
                 | flatten
                 | uniq
                 | first 400
-                | each {|token| ^git grep --cached -l -w -F -e $token -- . $signature_exclusion | complete | get stdout | lines}
+                | each {|token| ^git grep --cached -I -l -w -F -e $token -- . $signature_exclusion | complete | get stdout | lines}
                 | where {|files| ($files | length) <= 8}
                 | flatten
                 | where {|file| not ($file in $staged_paths)}
