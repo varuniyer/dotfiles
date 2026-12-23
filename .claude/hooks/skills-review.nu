@@ -1,9 +1,9 @@
 #!/home/linuxbrew/.linuxbrew/bin/nu
 # In this Git commit-msg hook, a model reviews the staged diff and the commit message against the code
-# and prose skills, and a violation blocks the commit. The byte budget keeps the review prompt
-# inside the model context window.
+# and prose skills, and a violation blocks the commit. The diff budget keeps a commit small enough
+# for the model to review whole.
 
-const diff_byte_budget = 250_000
+const diff_byte_budget = 50_000
 const context_byte_budget = 400_000
 const signature_exclusion = ':!*.asc'
 
@@ -22,16 +22,13 @@ def budgeted_blocks [tag: string, paths: list<string>, used_bytes: int] {
 }
 
 def main [message_file: path] {
-    if ("SKILLS_REVIEW_SKIP" in $env) {
-        return
-    }
     let diff = (^git diff --cached --no-color --no-ext-diff -- . $signature_exclusion)
     if ($diff | is-empty) {
         return
     }
     let diff_bytes = (($diff | str stats).bytes)
     if $diff_bytes > $diff_byte_budget {
-        print -e $"The skills review blocked the commit before sending a request: the staged diff holds ($diff_bytes) bytes, above the ($diff_byte_budget)-byte budget for the review prompt. Set SKILLS_REVIEW_SKIP to commit without review."
+        print -e $"The skills review blocked the commit before sending a request: the staged diff holds ($diff_bytes) bytes, above the ($diff_byte_budget)-byte budget for one review. Split the commit into smaller ones."
         exit 1
     }
     let staged_paths = ($diff | lines | where {|line| $line | str starts-with "+++ b/"} | each {|line| $line | str substring 6..})
